@@ -27,9 +27,10 @@ const en=read('monderive-lang','tr')==='en';
 const t=(tr,eng)=>en?eng:tr;
 const money=n=>n==null?t('Fiyat bekleniyor','Price pending'):new Intl.NumberFormat(t('tr-TR','en-GB'),{maximumFractionDigits:0}).format(n)+' TL';
 const texts={
+ 'Galeriyi aç':'View gallery','Önceki kare':'Previous look','Sonraki kare':'Next look',
  'MONDÉRIVE':'MONDÉRIVE','Taslak fiyatlar · Satış kapalı':'Draft prices · Sales closed','Koleksiyona geç':'Skip to collection','Menüyü aç':'Menu','Favoriler':'Favourites','Ara':'Search','Sepeti aç':'Open bag','Sepetiniz':'Your bag','Sepeti kapat':'Close bag','Kapat':'Close','Yakın görünüm':'Close-up','MONDÉRIVE ana sayfa':'MONDÉRIVE home',
- 'Koleksiyon':'Collection','Editoryal':'Editorial','Koleksiyonu keşfet ↓':'Explore the collection ↓','Son vapur kalktı. Otelin pirinç kapıları aralanıyor. Siyah bir elbise ve henüz bitmeyen bir gece.':'The last ferry has left. Brass hotel doors swing open. A black dress, and a night that isn’t over yet.',
- 'Editörün seçkileri':'The editor’s picks','Gece siyahı':'Midnight black','Şehrin yüzleri':'Faces of the city','Yeşil tonları':'Shades of green','Toprak tonları':'Earth tones','Gece koleksiyonu':'Evening collection','KEŞFET ↓':'EXPLORE ↓','Yeni koleksiyon':'New collection','Ürün kategorisi':'Category','Tümü':'All','Elbiseler':'Dresses','Takımlar':'Suits','Sırala':'Sort','Seçkimiz':'Featured','Fiyat: düşükten':'Price: low first','Fiyat: yüksekten':'Price: high first','Koleksiyonda ara':'Search the collection','Örn. siyah elbise, takım veya ürün kodu':'Black dress, suit or product code','Aramayı temizle':'Clear filters','Aramanıza uygun parça bulunamadı.':'No matching pieces.',
+ 'Koleksiyon':'Collection','Editoryal':'Editorial','Koleksiyonu keşfet ↓':'Explore the collection ↓','Kadife locada son şarkı. Merdivenlerde topuk sesleri. İstanbul’da geceye dört bakış.':'One last song in the velvet booth. Heels on the stairs. Four looks for a night in Istanbul.',
+ 'Editörün seçkileri':'The editor’s picks','Gece siyahı':'Midnight black','Şehrin yüzleri':'Faces of the city','Yeşil tonları':'Shades of green','Toprak tonları':'Earth tones','Gece koleksiyonu':'Evening collection','KEŞFET ↓':'EXPLORE ↓','Yeni koleksiyon':'New collection','Ürün kategorisi':'Category','Tümü':'All','Elbiseler':'Dresses','Takımlar':'Suits','Sırala':'Sort','Seçkimiz':'Featured','Fiyat: düşükten':'Price: low first','Fiyat: yüksekten':'Price: high first','Aramayı kapat':'Close search','Koleksiyonda ara':'Search the collection','Örn. siyah elbise 42':'e.g. black dress 42','Aramayı temizle':'Clear filters','Aramanıza uygun parça bulunamadı.':'No matching pieces.',
  'Gece':'Night','mesaisi.':'shift.','Antrasit çizgiler ya da baştan aşağı siyah. Geceye iki farklı takım.':'Charcoal pinstripes or head-to-toe black. Two suits for the evening.','TAKIMLARI KEŞFET':'EXPLORE SUITS','Şehirde antrasit çizgili takım':'Charcoal pinstripe suit in the city','Siyah ceket ve pantolon':'Black jacket and trousers','Koleksiyona dön':'Back to collection','Keşfet':'Explore','Bilgilendirme':'Information','Seçkiden daha fazlası':'More from the collection','Sipariş ve ödeme kapalı':'Orders and payments are closed','Manken görselleri yapay zekâ ile hazırlanmıştır. Beden ve stok bilgileri satış öncesinde doğrulanacaktır.':'Model images are AI-generated. Sizes and stock will be confirmed before sales begin.',
  'Siyah':'Black','Krem':'Ivory','Bordo':'Burgundy','Zümrüt':'Emerald','Antrasit':'Charcoal','Petrol yeşili':'Teal','Koyu yeşil':'Dark green','Petrol mavisi':'Petrol blue','Taba':'Camel','Kahve':'Brown'
 };
@@ -114,12 +115,21 @@ if(!publicProduct){
   try{localStorage.setItem('monderive-wide',JSON.stringify(big))}catch{}
  };
 }
+function relatedScore(p,current){
+ const samePalette=[edits.night,edits.green,edits.warm].some(matches=>matches(p)&&matches(current));
+ return 4*(p.category===current.category)+2*samePalette+Number(p.sizes.some(size=>current.sizes.includes(size)));
+}
 function renderGrid(){
  const data=products.filter(p=>{
   if(p.id===publicProduct||(filter!=='all'&&p.category!==filter)||(edit&&!edits[edit](p)))return false;
   const words=foldSearch([p.name,p.color,texts[p.color],p.id,p.description,notes[p.id][0],p.category==='dress'?'elbise dress':'takım suit'].join(' '));
-  return term.split(/\s+/).every(w=>words.includes(w))
+  return term.split(/\s+/).every(w=>/^\d{2}$/.test(w)?p.sizes.includes(Number(w)):words.includes(w))
  });
+ if(publicProduct){
+  const current=byId(publicProduct);
+  data.sort((a,b)=>relatedScore(b,current)-relatedScore(a,current)||Math.abs(a.price-current.price)-Math.abs(b.price-current.price));
+  data.splice(4);
+ }
  if($('#sort').value==='low')data.sort((a,b)=> (a.price??Infinity)-(b.price??Infinity));
  if($('#sort').value==='high')data.sort((a,b)=> (b.price??-Infinity)-(a.price??-Infinity));
  $('#resultCount').textContent=data.length+t(' parça',data.length===1?' piece':' pieces');
@@ -139,6 +149,7 @@ function setFilter(f){
 function choose(key,category='all'){
  edit=key;
  term=$('#search').value='';
+ document.querySelectorAll('#sizeFilter button').forEach(b=>b.setAttribute('aria-pressed','false'));
  setFilter(category);
  const url=new URL(location.href);
  if(key)url.searchParams.set('edit',key);else url.searchParams.delete('edit');
@@ -160,7 +171,32 @@ document.addEventListener('click',e=>{
 document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>choose(b.dataset.edit));
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
 $('#sort').onchange=renderGrid;
-$('#search').oninput=e=>{term=foldSearch(e.target.value);renderGrid()};
+if(!publicProduct){
+ const input=$('#search'), sizes=$('#sizeFilter');
+ const options=[...new Set(products.flatMap(p=>p.sizes))].sort((a,b)=>a-b);
+ sizes.setAttribute('aria-label',t('Bedene göre ara','Search by size'));
+ sizes.innerHTML=options.map(n=>'<button type="button" aria-pressed="false">'+n+'</button>').join('');
+ input.oninput=()=>{
+  term=foldSearch(input.value).replace(/\b(beden|size)\s*(?=\d{2}\b)/g,'').replace(/(\b\d{2})\s*(beden|size)\b/g,'$1');
+  const tokens=term.split(/\s+/);
+  for(const button of sizes.children)button.setAttribute('aria-pressed',tokens.includes(button.textContent));
+  renderGrid()
+ };
+ sizes.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const text=term.split(/\s+/).filter(w=>!/^\d{2}$/.test(w));
+  if(b.getAttribute('aria-pressed')==='false')text.push(b.textContent);
+  input.value=text.join(' ').trim();
+  input.oninput()
+ };
+ $('#closeSearch').onclick=()=>{
+  input.value='';input.oninput();
+  $('#searchPanel').hidden=true;
+  $('#searchBtn').focus({preventScroll:true})
+ };
+ $('#searchPanel').onkeydown=e=>{if(e.key==='Escape')$('#closeSearch').click()};
+}
 $('#searchBtn').onclick=()=>{
  if(publicProduct){location.href='index.html?search=1#collection';return}
  $('#searchPanel').hidden=false;$('#collection').scrollIntoView();$('#search').focus({preventScroll:true})
@@ -170,6 +206,57 @@ $('#clearSearch').onclick=()=>choose('');
 $('#tailorBtn').onclick=()=>choose('','tailoring');
 $('#menuBtn').onclick=()=>$('#menuBtn').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')};
+function fadePhoto(image){
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  image.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+ }
+}
+function swipe(element,move){
+ let start;
+ element.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+ element.ontouchcancel=()=>{start=null};
+ element.ontouchend=e=>{
+  if(!start)return;
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+  start=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){if(e.cancelable)e.preventDefault();move(dx<0?1:-1)}
+ };
+}
+if(!publicProduct){
+ const looks=['TR27082-34','TR26027-34','TR27058-32','TR27084-30'].map(byId);
+ const book=$('#book'),image=$('#frameImage'),link=$('#frameLink');
+ const number=n=>String(n).padStart(2,'0');
+ let index=0;
+ function frame(n){
+  index=(n+looks.length)%looks.length;
+  const p=looks[index];
+  image.src=photos(p)[0].src;
+  image.alt=p.name+' — '+t(p.color,texts[p.color]);
+  $('#frameCount').textContent=number(index+1)+' / '+number(looks.length);
+  link.href='urun/'+p.id+'/';
+  link.textContent=p.name+' ↗';
+  fadePhoto(image)
+ }
+ function openBook(n){
+  book.showModal();document.body.style.overflow='hidden';frame(n)
+ }
+ looks.forEach((p,i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-haspopup','dialog');
+  b.setAttribute('aria-label',t('Galeriyi aç','View gallery')+' · '+p.name);
+  b.innerHTML='<img alt="" width="864" height="1152" src="'+photos(p)[0].src+'"><span>'+number(i+1)+'</span>';
+  b.onclick=()=>openBook(i);
+  $('#frames').append(b)
+ });
+ $('#openBook').onclick=()=>openBook(0);
+ $('#bookClose').onclick=()=>book.close();
+ $('#prevFrame').onclick=()=>frame(index-1);
+ $('#nextFrame').onclick=()=>frame(index+1);
+ book.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();frame(index+(e.key==='ArrowLeft'?-1:1))}
+ };
+ swipe(image,step=>frame(index+step))
+}
 function detail(id){
  const p=byId(id), gallery=photos(p),note=notes[id];
  $('#pageProduct').innerHTML=`<div class="product-detail"><div class="detail-photo">
@@ -189,21 +276,15 @@ function detail(id){
  <p class="fine" id="sizeHelp" aria-live="polite">${t('Stok ve kalıp onayı bekleniyor.','Stock and fit are pending confirmation.')}</p>
  <aside class="styling"><div class="folio">${t('EDİTÖRÜN KOMBİNİ','STYLING NOTES')}</div><p>${t(note[1],note[2])}</p></aside></div></div>`;
  const image=$('#detailImage'),buttons=[...document.querySelectorAll('[data-photo]')];
- let index=0,start;
+ let index=0;
  function show(i){
   index=(i+gallery.length)%gallery.length;
-  image.src=gallery[index].src;image.alt=p.name+' — '+gallery[index].label;
+  image.src=gallery[index].src;fadePhoto(image);image.alt=p.name+' — '+gallery[index].label;
   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',index===n))
  }
  buttons.forEach((b,i)=>b.onclick=()=>show(i));
  if(gallery.length>1){
- $('#enlarge').ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
- $('#enlarge').ontouchend=e=>{
-  if(!start)return;
-  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
-  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();show(index+(dx<0?1:-1))}
-  start=null
- };
+ swipe($('#enlarge'),step=>show(index+step));
  $('#enlarge').onkeydown=e=>{
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}
  };
