@@ -34,9 +34,8 @@
 .photo-switch button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
 @media(max-width:640px){.product-page .detail-photo>img{max-height:56svh}}
 
-@view-transition{navigation:auto}
-::view-transition-group(root){animation-duration:.26s}
-@media(prefers-reduced-motion:reduce){::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none}}
+@keyframes reveal{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){main{animation:reveal .24s ease-out}}
 :root{--paper:#f8f6f1;--green:#291c1a}
 .preview-note{position:relative;background:#1c1917;min-height:32px}
 .preview-note .notice{opacity:1}
