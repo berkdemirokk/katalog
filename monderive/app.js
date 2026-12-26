@@ -1,5 +1,9 @@
 'use strict';
 const products=[
+{id:'TR27082-34',name:'The Keyhole',color:'Petrol yeşili',category:'dress',price:null,sizes:[36, 38, 40, 42],description:'Damla yaka ve kısa kolları çevreleyen ince açık renk biyeler.'},
+{id:'TR26027-34',name:'The Opera Wrap',color:'Siyah',category:'dress',price:null,sizes:[42, 44, 46, 48],description:'Kruvaze ön, tokalı kemer ve asimetrik kapanan etek.'},
+{id:'TR27058-32',name:'The Étoile',color:'Siyah',category:'dress',price:null,sizes:[36, 38, 40, 42],description:'V yakalı, iri düğmeli ve truvakar kollu midi elbise.'},
+{id:'TR27084-30',name:'The Lace Mini',color:'Siyah',category:'dress',price:null,sizes:[36, 38, 40],description:'Kapalı yaka, uzun dantel kollar ve hafifçe açılan kısa etek.'},
 {id:'TR26078-27',name:'The Off Shoulder',color:'Siyah',category:'dress',price:9500,sizes:[36,38,40,42],description:'Omuzları açıkta bırakan geniş bant yaka ve düz kesim kısa elbise.'},
 {id:'TR27034-55',name:'The Noir Suit',color:'Siyah',category:'tailoring',price:14000,sizes:[36,38,40,42],description:'Bel hattına oturan kısa ceket ve bilekte biten dar paça pantolon.'},
 {id:'TR26636-27',name:'The Jade',color:'Koyu yeşil',category:'dress',price:9500,sizes:[36,38,40,42],description:'Düz straplez yaka, belirgin bel hattı ve kısa etek.'},
@@ -21,15 +25,19 @@ function read(key,fallback){
 }
 const en=read('monderive-lang','tr')==='en';
 const t=(tr,eng)=>en?eng:tr;
-const money=n=>new Intl.NumberFormat(t('tr-TR','en-GB'),{maximumFractionDigits:0}).format(n)+' TL';
+const money=n=>n==null?t('Fiyat bekleniyor','Price pending'):new Intl.NumberFormat(t('tr-TR','en-GB'),{maximumFractionDigits:0}).format(n)+' TL';
 const texts={
  'MONDÉRIVE':'MONDÉRIVE','Satış henüz başlamadı':'Sales have not started yet','Koleksiyona geç':'Skip to collection','Menüyü aç':'Menu','Favoriler':'Favourites','Ara':'Search','Sepeti aç':'Open bag','Sepetiniz':'Your bag','Sepeti kapat':'Close bag','Kapat':'Close','Yakın görünüm':'Close-up','MONDÉRIVE ana sayfa':'MONDÉRIVE home',
  'Koleksiyon':'Collection','Editoryal':'Editorial','Koleksiyonu keşfet ↓':'Explore the collection ↓','Son vapur kalktı. Otelin pirinç kapıları aralanıyor. Siyah bir elbise ve henüz bitmeyen bir gece.':'The last ferry has left. Brass hotel doors swing open. A black dress, and a night that isn’t over yet.',
  'Editörün seçkileri':'The editor’s picks','Gece siyahı':'Midnight black','Şehrin yüzleri':'Faces of the city','Yeşil tonları':'Shades of green','Toprak tonları':'Earth tones','Gece koleksiyonu':'Evening collection','KEŞFET ↓':'EXPLORE ↓','Yeni koleksiyon':'New collection','Ürün kategorisi':'Category','Tümü':'All','Elbiseler':'Dresses','Takımlar':'Suits','Sırala':'Sort','Seçkimiz':'Featured','Fiyat: düşükten':'Price: low first','Fiyat: yüksekten':'Price: high first','Koleksiyonda ara':'Search the collection','Örn. siyah elbise, takım veya ürün kodu':'Black dress, suit or product code','Aramayı temizle':'Clear filters','Aramanıza uygun parça bulunamadı.':'No matching pieces.',
  'Gece':'Night','mesaisi.':'shift.','Antrasit çizgiler ya da baştan aşağı siyah. Geceye iki farklı takım.':'Charcoal pinstripes or head-to-toe black. Two suits for the evening.','TAKIMLARI KEŞFET':'EXPLORE SUITS','Şehirde antrasit çizgili takım':'Charcoal pinstripe suit in the city','Siyah ceket ve pantolon':'Black jacket and trousers','Koleksiyona dön':'Back to collection','Keşfet':'Explore','Bilgilendirme':'Information','Seçkiden daha fazlası':'More from the collection','Sipariş ve ödeme kapalı':'Orders and payments are closed','Manken görselleri yapay zekâ ile hazırlanmıştır. Beden ve stok bilgileri satış öncesinde doğrulanacaktır.':'Model images are AI-generated. Sizes and stock will be confirmed before sales begin.',
- 'Siyah':'Black','Krem':'Ivory','Bordo':'Burgundy','Zümrüt':'Emerald','Antrasit':'Charcoal','Koyu yeşil':'Dark green','Petrol mavisi':'Petrol blue','Taba':'Camel','Kahve':'Brown'
+ 'Siyah':'Black','Krem':'Ivory','Bordo':'Burgundy','Zümrüt':'Emerald','Antrasit':'Charcoal','Petrol yeşili':'Teal','Koyu yeşil':'Dark green','Petrol mavisi':'Petrol blue','Taba':'Camel','Kahve':'Brown'
 };
 const notes={
+ 'TR27082-34':['A keyhole neckline and short sleeves edged with fine contrast piping.','Yakayı öne çıkarmak için saçını ensede topla.','A low bun leaves the neckline in focus.'],
+ 'TR26027-34':['A wrap front, buckled belt and asymmetric skirt.','Kemer tokasını küçük metal küpelerle tamamla.','Echo the buckle with small metallic earrings.'],
+ 'TR27058-32':['A V-neck midi dress with statement buttons and three-quarter sleeves.','Düğmeleri ön planda bırakmak için ince bir bileklik seç.','Pair the statement buttons with a slim bracelet.'],
+ 'TR27084-30':['A high neckline, long lace sleeves and a softly flared short skirt.','Dantel kollara sade bir el çantası eşlik etsin.','Carry a simple clutch to complement the lace sleeves.'],
  'TR26078-27':['A short, straight dress with a wide off-the-shoulder band.','İnce topuklu siyah bir ayakkabı ve gümüş küpelerle omuz hattını öne çıkar.','Frame the neckline with silver earrings and black kitten heels.'],
  'TR27034-55':['A fitted cropped jacket and slim ankle trousers.','Ceketin altına ekru bir atlet, ayağına sivri burunlu bir loafer seç.','Pair the jacket with an ecru tank and pointed loafers.'],
  'TR26636-27':['A straight strapless neckline with a defined waist and short skirt.','Yeşili bronz bir portföy ve ince bantlı sandaletlerle tamamla.','Add a bronze clutch and barely-there sandals.'],
@@ -83,7 +91,7 @@ function photos(p){
 const edits={
  night:p=>p.color==='Siyah',
  city:p=>p.city,
- green:p=>['Zümrüt','Koyu yeşil'].includes(p.color),
+ green:p=>['Zümrüt','Koyu yeşil','Petrol yeşili'].includes(p.color),
  warm:p=>['Taba','Kahve','Krem'].includes(p.color),
  saved:p=>fav.has(p.id)
 };
@@ -112,8 +120,8 @@ function renderGrid(){
   const words=foldSearch([p.name,p.color,texts[p.color],p.id,p.description,notes[p.id][0],p.category==='dress'?'elbise dress':'takım suit'].join(' '));
   return term.split(/\s+/).every(w=>words.includes(w))
  });
- if($('#sort').value==='low')data.sort((a,b)=>a.price-b.price);
- if($('#sort').value==='high')data.sort((a,b)=>b.price-a.price);
+ if($('#sort').value==='low')data.sort((a,b)=> (a.price??Infinity)-(b.price??Infinity));
+ if($('#sort').value==='high')data.sort((a,b)=> (b.price??-Infinity)-(a.price??-Infinity));
  $('#resultCount').textContent=data.length+t(' parça',data.length===1?' piece':' pieces');
  $('#empty').hidden=data.length>0;
  if(!publicProduct){
@@ -226,5 +234,5 @@ $('#bagClose').onclick=()=>$('#bagDialog').close();
 
 
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2300)}function saveBag(){try{localStorage.setItem('monderive-bag-v1',JSON.stringify(bag))}catch{toast(t('Sepet kaydedilemedi','Could not save bag'))}$('#bagCount').textContent=bag.reduce((a,x)=>a+x.qty,0);renderBag()}
-function renderBag(){if(!bag.length){$('#bagItems').innerHTML=t('<p>Sepetiniz henüz boş.</p>','<p>Your bag is empty.</p>');$('#bagBottom').innerHTML=`<button class="button dark" id="continueBtn">${t("Kapat","Close")}</button>`;return}$('#bagItems').innerHTML=bag.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="bag-row"><img src="${photos(p)[0].src}" alt="${p.name}"><div><h3>${p.name}</h3><p>${t(p.color,texts[p.color])} · ${t('Beden','Size')} ${x.size}</p><p>${money(p.price*x.qty)}</p><div class="qty"><button data-dec="${i}" aria-label="${t('Adedi azalt','Decrease quantity')}">−</button><b>${x.qty}</b><button data-inc="${i}" aria-label="${t('Adedi artır','Increase quantity')}">+</button></div><button class="remove" data-remove="${i}">${t('Kaldır','Remove')}</button></div></div>`}).join('');$('#bagBottom').innerHTML=`<div class="bag-total"><span>${t('Toplam','Total')}</span><span>${money(bag.reduce((a,x)=>a+x.qty*products.find(p=>p.id===x.id).price,0))}</span></div><p class="bag-note">${t('Satış henüz başlamadı. Sepetinizdeki ürünler rezerve edilmez.','Sales have not started yet. Items in your bag are not reserved.')}</p><button class="button dark" id="continueBtn">${t('ALIŞVERİŞE DEVAM ET','CONTINUE BROWSING')}</button>`}
+function renderBag(){if(!bag.length){$('#bagItems').innerHTML=t('<p>Sepetiniz henüz boş.</p>','<p>Your bag is empty.</p>');$('#bagBottom').innerHTML=`<button class="button dark" id="continueBtn">${t("Kapat","Close")}</button>`;return}$('#bagItems').innerHTML=bag.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="bag-row"><img src="${photos(p)[0].src}" alt="${p.name}"><div><h3>${p.name}</h3><p>${t(p.color,texts[p.color])} · ${t('Beden','Size')} ${x.size}</p><p>${money(p.price==null?null:p.price*x.qty)}</p><div class="qty"><button data-dec="${i}" aria-label="${t('Adedi azalt','Decrease quantity')}">−</button><b>${x.qty}</b><button data-inc="${i}" aria-label="${t('Adedi artır','Increase quantity')}">+</button></div><button class="remove" data-remove="${i}">${t('Kaldır','Remove')}</button></div></div>`}).join('');$('#bagBottom').innerHTML=`<div class="bag-total"><span>${t('Toplam','Total')}</span><span>${money(bag.some(x=>byId(x.id).price==null)?null:bag.reduce((a,x)=>a+x.qty*products.find(p=>p.id===x.id).price,0))}</span></div><p class="bag-note">${t('Satış henüz başlamadı. Sepetinizdeki ürünler rezerve edilmez.','Sales have not started yet. Items in your bag are not reserved.')}</p><button class="button dark" id="continueBtn">${t('ALIŞVERİŞE DEVAM ET','CONTINUE BROWSING')}</button>`}
 function openBag(){renderBag();if(!$('#bagDialog').open)$('#bagDialog').showModal();document.body.style.overflow='hidden'}$('#bagBtn').addEventListener('click',openBag);$('#bagDialog').addEventListener('click',e=>{for(let k of ['dec','inc','remove']){let b=e.target.closest('[data-'+k+']');if(b){let i=Number(b.dataset[k]);if(k==='remove'||(k==='dec'&&bag[i].qty===1))bag.splice(i,1);else if(k==='inc'){if(bag[i].qty<20)bag[i].qty++}else bag[i].qty--;saveBag();return}}if(e.target.closest('#continueBtn'))$('#bagDialog').close()});for(let dialog of document.querySelectorAll('dialog')){dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.style.overflow=''});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})}renderGrid();saveBag();if(publicProduct){detail(publicProduct);document.title=byId(publicProduct).name+' | MONDÉRIVE';}else if(new URLSearchParams(location.search).has('search')){$('#searchPanel').hidden=false;$('#search').focus();}
