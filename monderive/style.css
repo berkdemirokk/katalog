@@ -2,10 +2,34 @@
 .product-info a{font-size:15px;display:inline-block}.product-info a:hover{text-decoration:underline}.product-page{max-width:1500px;margin:auto;padding:0 clamp(16px,4vw,65px) 70px}.breadcrumbs{font-size:13px;line-height:1.7;color:#666;padding:24px 0;display:flex;gap:8px;flex-wrap:wrap}.breadcrumbs a:hover{text-decoration:underline}.product-page .product-detail{grid-template-columns:1.1fr .9fr;background:#f7f6f2;align-items:center}.product-page .detail-photo{min-height:0}.product-page .detail-photo>img{max-height:800px;aspect-ratio:4/5;object-fit:cover}.product-page .detail-content{padding:clamp(24px,5vw,80px)}.product-page .detail-content h1{font-size:clamp(40px,4.2vw,67px)}.detail-more{padding-top:75px}.detail-more .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-page #collection{display:none}@media(max-width:640px){.product-page{padding:0 13px 56px}.product-page .product-detail{display:block}.product-page .detail-photo>img{aspect-ratio:4/5;max-height:none;object-fit:cover}.product-page .detail-content{padding:30px 10px}.product-page .detail-content h1{font-size:40px}.detail-more{padding-top:55px}.detail-more .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-info a{font-size:14px}}
 
 
+.campaign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#111;margin-bottom:clamp(38px,5vw,84px)}
+.campaign a{position:relative;display:grid;place-items:center;aspect-ratio:2/3;overflow:hidden;color:#fff;background:#0c0c0c}
+.campaign img{position:absolute;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.campaign a:hover img{transform:scale(1.035)}
+.campaign a:focus-visible{outline:3px solid white;outline-offset:-5px}
+.campaign span,.campaign small{font-size:clamp(10px,.8vw,15px);letter-spacing:.14em;text-transform:uppercase}
+.campaign a:not(.issue) span{position:absolute;bottom:0;left:0;width:100%;padding:13% 0 4%;text-align:center;background:linear-gradient(transparent,#0009)}
+.issue{align-content:center;gap:2vw}
+.issue h2{font:900 5.5vw/.86 Arial,sans-serif;letter-spacing:-.07em;text-align:center;margin:0}
+.issue span{border-bottom:1px solid;padding-bottom:3px}
 .product-image,.bag-row img{aspect-ratio:2/3}
 .product-page .detail-photo>img{aspect-ratio:2/3;max-height:85svh;object-fit:contain;height:auto}
 .product-page .detail-photo{align-self:start;background:var(--paper)}
 .product-page .photo-switch{position:static;padding:6px;justify-content:center}
+@media(min-width:761px){
+.campaign a:nth-child(n+4):not(.issue){display:none}
+.campaign .issue{grid-column:1/-1;aspect-ratio:auto;display:flex;justify-content:space-between;padding:24px 4vw}
+.issue h2{font-size:3.6vw;letter-spacing:-.055em}
+.issue br{display:none}
+
+}
+@media(max-width:760px){
+.campaign{gap:1px}
+.campaign a:not(.issue) span{display:none}
+.campaign small,.campaign span{font-size:clamp(8px,2vw,11px);letter-spacing:.09em}
+.issue{gap:4vw}
+}
+
 .photo-switch img{width:36px;height:48px;object-fit:cover}
 .photo-switch button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
 @media(max-width:640px){.product-page .detail-photo>img{max-height:56svh}}
@@ -152,8 +176,7 @@ summary{padding:14px 0;cursor:pointer}
  #openBook{display:flex;align-items:center;gap:6px;width:100%;height:50px;font-size:21px;padding:0}
  #openBook .folio{margin:0 auto 0 0;font-size:9px}
  #frames button{width:100%;min-width:0}
- .portrait{height:auto;aspect-ratio:3/4}
- .copy h1{font-size:clamp(65px,20vw,112px)}
+
 }
 @media(prefers-reduced-motion:no-preference){
  @view-transition{navigation:auto}
