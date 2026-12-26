@@ -1,5 +1,11 @@
 'use strict';
 const products=[
+{id:'TR26078-27',name:'The Off Shoulder',color:'Siyah',category:'dress',price:9500,sizes:[36,38,40,42],description:'Omuzları açıkta bırakan geniş bant yaka ve düz kesim kısa elbise.'},
+{id:'TR27034-55',name:'The Noir Suit',color:'Siyah',category:'tailoring',price:14000,sizes:[36,38,40,42],description:'Bel hattına oturan kısa ceket ve bilekte biten dar paça pantolon.'},
+{id:'TR26636-27',name:'The Jade',color:'Koyu yeşil',category:'dress',price:9500,sizes:[36,38,40,42],description:'Düz straplez yaka, belirgin bel hattı ve kısa etek.'},
+{id:'TR27001-33',name:'The Bordeaux',color:'Bordo',category:'dress',price:11000,sizes:[42,44,46,48],description:'Önde düğme detayları ve truvakar kollu, vücuda oturan elbise.'},
+{id:'TR24096-32',name:'The Midnight',color:'Siyah',category:'dress',price:10500,sizes:[36,38,40,42],description:'Belde büzgü detayı, asimetrik drape ve ön yırtmaçlı midi etek.'},
+{id:'TR27028-30',name:'The Bell Sleeve',color:'Siyah',category:'dress',price:10000,sizes:[36,38,40,42],description:'Genişleyen uzun kollar ve metal düğmeli cep kapaklarıyla kısa elbise.'},
 {id:'TR27003-34',name:'The Ivory Wrap',color:'Krem',category:'dress',price:11000,sizes:[42,44,46,48],description:'Kruvaze yaka, ince dokulu yüzey, metal tokalı kuşak ve asimetrik midi etek.'},
 {id:'TR27032-55',name:'The City Tailoring',color:'Antrasit',category:'tailoring',price:14000,sizes:[36,38,40,42],description:'İnce çizgili ceket ve dar paçalı pantolondan oluşan modern takım.'},
 {id:'TR27036-32',name:'The Emerald',color:'Zümrüt',category:'dress',price:10500,sizes:[36,38,40,42],description:'Yuvarlak yaka, altın tonlu çift sıralı düğmeler ve A kesim siluet.'},
