@@ -13,20 +13,199 @@ const products=[
 {id:'TR27024-32',city:true,name:'The Camel',color:'Taba',category:'dress',price:9500,sizes:[36,38,40,42],description:'V yaka, yuvarlak metal tonlu düğmeler ve belde şekillenen kesim.'},
 {id:'TR26056-25',city:true,name:'The Cocoa',color:'Kahve',category:'dress',price:8500,sizes:[36,38,40,42],description:'Yuvarlak yakalı, üç çeyrek kollu, rahat A kesim siluet.'}];
 const foldSearch=s=>s.trim().toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i');
-const $=s=>document.querySelector(s);const publicProduct=document.body.dataset.product;const money=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(n)+' TL';let filter='all',term='',selection=null,selectedSize=null,bag=[];try{const saved=JSON.parse(localStorage.getItem('monderive-bag-v1')||'[]');bag=Array.isArray(saved)?saved.filter(x=>products.some(p=>p.id===x.id&&p.sizes.includes(x.size))&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=20):[]}catch{}
+const $=s=>document.querySelector(s);
+const publicProduct=document.body.dataset.product;
+const params=new URLSearchParams(location.search);
+function read(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}
+}
+const en=read('monderive-lang','tr')==='en';
+const t=(tr,eng)=>en?eng:tr;
+const money=n=>new Intl.NumberFormat(t('tr-TR','en-GB'),{maximumFractionDigits:0}).format(n)+' TL';
+const texts={
+ 'ÖNİZLEME':'PREVIEW','Fiyatlar taslaktır':'Draft prices','Koleksiyona geç':'Skip to collection','Menüyü aç':'Menu','Favoriler':'Favourites','Ara':'Search','Sepeti aç':'Open bag','Sepetiniz':'Your bag','Sepeti kapat':'Close bag','Kapat':'Close','Yakın görünüm':'Close-up','MONDÉRIVE ana sayfa':'MONDÉRIVE home',
+ 'Koleksiyon':'Collection','Editoryal':'Editorial','Koleksiyonu keşfet ↓':'Explore the collection ↓','Son vapur kalktı. Otelin pirinç kapıları aralanıyor. Siyah bir elbise ve henüz bitmeyen bir gece.':'The last ferry has left. Brass hotel doors swing open. A black dress, and a night that isn’t over yet.',
+ 'Editörün seçkileri':'The editor’s picks','Gece siyahı':'Midnight black','Şehrin yüzleri':'Faces of the city','Yeşil tonları':'Shades of green','Toprak tonları':'Earth tones','Gece koleksiyonu':'Evening collection','KEŞFET ↓':'EXPLORE ↓','Yeni koleksiyon':'New collection','Ürün kategorisi':'Category','Tümü':'All','Elbiseler':'Dresses','Takımlar':'Suits','Sırala':'Sort','Seçkimiz':'Featured','Fiyat: düşükten':'Price: low first','Fiyat: yüksekten':'Price: high first','Koleksiyonda ara':'Search the collection','Örn. siyah elbise, takım veya ürün kodu':'Black dress, suit or product code','Aramayı temizle':'Clear filters','Aramanıza uygun parça bulunamadı.':'No matching pieces.',
+ 'Gece':'Night','mesaisi.':'shift.','Antrasit çizgiler ya da baştan aşağı siyah. Geceye iki farklı takım.':'Charcoal pinstripes or head-to-toe black. Two suits for the evening.','TAKIMLARI KEŞFET':'EXPLORE SUITS','Şehirde antrasit çizgili takım':'Charcoal pinstripe suit in the city','Siyah ceket ve pantolon':'Black jacket and trousers','Koleksiyona dön':'Back to collection','Keşfet':'Explore','Bilgilendirme':'About this preview','Seçkiden daha fazlası':'More from the collection','Marka adı çalışma taslağıdır · Gerçek ödeme alınmaz':'Working brand name · Payments disabled','Bu bir marka ve e-ticaret tasarım demosudur. Manken görselleri yapay zekâ ile hazırlanmıştır. Ürün, beden, fiyat ve stok bilgileri satıştan önce doğrulanacaktır.':'This is a store preview. Model images are AI-generated. Products, sizing, prices and stock are subject to confirmation before sale.',
+ 'Siyah':'Black','Krem':'Ivory','Bordo':'Burgundy','Zümrüt':'Emerald','Antrasit':'Charcoal','Koyu yeşil':'Dark green','Petrol mavisi':'Petrol blue','Taba':'Camel','Kahve':'Brown'
+};
+const notes={
+ 'TR26078-27':['A short, straight dress with a wide off-the-shoulder band.','İnce topuklu siyah bir ayakkabı ve gümüş küpelerle omuz hattını öne çıkar.','Frame the neckline with silver earrings and black kitten heels.'],
+ 'TR27034-55':['A fitted cropped jacket and slim ankle trousers.','Ceketin altına ekru bir atlet, ayağına sivri burunlu bir loafer seç.','Pair the jacket with an ecru tank and pointed loafers.'],
+ 'TR26636-27':['A straight strapless neckline with a defined waist and short skirt.','Yeşili bronz bir portföy ve ince bantlı sandaletlerle tamamla.','Add a bronze clutch and barely-there sandals.'],
+ 'TR27001-33':['A close-fitting dress with front buttons and three-quarter sleeves.','Bordo elbiseyi koyu kahve bir çanta ve ten rengi topukluyla dene.','Try a chocolate bag and nude pumps with the burgundy dress.'],
+ 'TR24096-32':['A draped midi with a gathered waist and front slit.','Yırtmacın altından görünen kısa siyah botlar ve tek bir metal bilezik.','Choose short black boots beneath the slit and a single metal cuff.'],
+ 'TR27028-30':['A short dress with flared long sleeves and metal buttons on the pocket flaps.','Kolları serbest bırak. Küçük bir omuz çantası ve ince siyah çorap yeterli.','Leave the cuffs free with a small shoulder bag and sheer black tights.'],
+ 'TR27003-34':['A textured wrap midi with a metal buckle and asymmetrical hem.','Krem tonlarını kırık beyaz ayakkabılarla sürdür. Küçük altın halkalar ekle.','Keep the palette tonal with ivory pumps and small gold hoops.'],
+ 'TR27032-55':['A pinstriped blazer and tapered trousers.','Çizgili ceketi beyaz gömlek ve düz tabanlı siyah ayakkabıyla giy.','Wear the pinstripe jacket with a white shirt and black flats.'],
+ 'TR27036-32':['A round neck, two rows of gold-tone buttons and an A-line skirt.','Düğmelere eşlik eden altın bir yüzük ve siyah diz boyu çizmeler.','Echo the buttons with a gold ring and add black knee-high boots.'],
+ 'TR26520-29':['Sculpted short sleeves, a slim belt and pocket flaps.','Petrol mavisini gümüş bir çanta ve lacivert ayakkabıyla eşleştir.','Pair petrol blue with a silver bag and navy pumps.'],
+ 'TR27024-32':['A V-neck with round metallic buttons and a shaped waist.','Konyak rengi bir çanta ve koyu kahve çizmelerle sıcak tonları bir araya getir.','Layer warm tones with a cognac bag and chocolate boots.'],
+ 'TR26056-25':['A relaxed A-line dress with a round neck and three-quarter sleeves.','Bordo babet ve küçük krem bir çantayla iki renk ekle.','Add two accents with burgundy flats and an ivory bag.']
+};
+if(en){
+ document.documentElement.lang='en';
+ document.title=document.title.replace('The City Edit','After Hours');
+ $('#language').textContent='TR';$('#language').lang='tr';
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const n=walker.currentNode,key=n.data.trim();
+  if(Object.hasOwn(texts,key))n.data=n.data.replace(key,texts[key]);
+ }
+ for(const el of document.querySelectorAll('[aria-label],[placeholder],[alt]')){
+  for(const attr of ['aria-label','placeholder','alt']){
+   const v=el.getAttribute(attr);
+   if(v)el.setAttribute(attr,v.split(' · ').map(a=>texts[a]||a).join(' · '));
+  }
+ }
+}
+$('#language').onclick=()=>{
+ try{localStorage.setItem('monderive-lang',JSON.stringify(t('en','tr')));location.reload()}
+ catch{toast(t('Tarayıcı depolaması kapalı','Browser storage is disabled'))}
+};
+const byId=id=>products.find(p=>p.id===id);
+let filter='all',term='',selectedSize=null;
+
+const savedBag=read('monderive-bag-v1',[]);
+let bag=Array.isArray(savedBag)?savedBag.filter(x=>byId(x?.id)?.sizes.includes(x.size)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=20):[];
+const savedIds=read('monderive-favs',[]);
+const fav=new Set(Array.isArray(savedIds)?savedIds.filter(byId):[]);
+const heart=$('#saved').innerHTML;
+function like(p){
+ return `<button class="like" data-like="${p.id}" aria-label="${t('Favoriler','Favourites')} · ${p.name}" aria-pressed="${fav.has(p.id)}">${heart}</button>`
+}
 function photos(p){
- const views=[['campaign','After Hours',''],['original','Katalog','-original']];
+ const views=[['campaign','After Hours',''],['original',t('Katalog','Catalogue'),'-original']];
  if(p.city)views.unshift(['city','City Edit','-city']);
+ if(['TR26078-27','TR27003-34'].includes(p.id))views.splice(1,0,['story',t('Editoryal','Editorial'),'-story']);
  return views.map(([key,label,suffix])=>({key,label,src:'assets/'+p.id+suffix+'.webp'}));
 }
-function renderGrid(){let data=products.filter(p=>(p.id!==publicProduct)&&(filter==='all'||p.category===filter)&&term.split(/\s+/).every(word=>foldSearch([p.name,p.color,p.id,p.description,p.category==='dress'?'elbise':'takım'].join(' ')).includes(word)));const s=$('#sort').value;if(s==='low')data.sort((a,b)=>a.price-b.price);if(s==='high')data.sort((a,b)=>b.price-a.price);$('#resultCount').textContent=data.length+' parça';$('#empty').hidden=data.length>0;$('#grid').innerHTML=data.map(p=>`<article class="product"><a class="product-image" href="urun/${p.id}/" aria-label="${p.name} detayını aç"><img src="${photos(p)[0].src}" alt="${p.name} — ${p.color}" loading="lazy"><span class="view-product">ÜRÜNÜ İNCELE</span></a><div class="product-info"><div><a href="urun/${p.id}/">${p.name}</a><small>${p.color}</small></div><span class="price"><span class="draft-price">Taslak fiyat</span>${money(p.price)}</span></div></article>`).join('')}
-function setFilter(f){filter=f;document.querySelectorAll('[data-filter]').forEach(b=>{let a=b.dataset.filter===f;b.classList.toggle('active',a);b.setAttribute('aria-pressed',a)});renderGrid()}
-document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));$('#sort').addEventListener('change',renderGrid);$('#search').addEventListener('input',e=>{term=foldSearch(e.target.value);renderGrid()});$('#searchBtn').addEventListener('click',()=>{if(publicProduct){location.href='index.html?search=1#collection';return}$('#searchPanel').hidden=false;$('#collection').scrollIntoView({behavior:'smooth'});$('#search').focus({preventScroll:true})});$('#clearSearch').addEventListener('click',()=>{$('#search').value='';term='';setFilter('all')});$('#tailorBtn').addEventListener('click',()=>{$('#search').value='';term='';setFilter('tailoring');$('#collection').scrollIntoView()});$('#menuBtn').addEventListener('click',()=>{let state=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',state)});$('#nav').addEventListener('click',()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')});
-function detail(id){selection=products.find(p=>p.id===id);if(!selection)return;selectedSize=null;let p=selection;const gallery=photos(p);(publicProduct?$('#pageProduct'):$('#productBody')).innerHTML=`<div class="product-detail"><div class="detail-photo"><img id="detailImage" src="${gallery[0].src}" alt="${p.name} — ${gallery[0].label}">
-<div class="photo-switch" role="group" aria-label="Ürün görselleri">${gallery.map(({key,label,src},i)=>
+const edits={
+ night:p=>p.color==='Siyah',
+ city:p=>p.city,
+ green:p=>['Zümrüt','Koyu yeşil'].includes(p.color),
+ warm:p=>['Taba','Kahve','Krem'].includes(p.color),
+ saved:p=>fav.has(p.id)
+};
+let edit=publicProduct?'':params.get('edit');
+if(!Object.hasOwn(edits,edit))edit='';
+function renderGrid(){
+ const data=products.filter(p=>{
+  if(p.id===publicProduct||(filter!=='all'&&p.category!==filter)||(edit&&!edits[edit](p)))return false;
+  const words=foldSearch([p.name,p.color,texts[p.color],p.id,p.description,notes[p.id][0],p.category==='dress'?'elbise dress':'takım suit'].join(' '));
+  return term.split(/\s+/).every(w=>words.includes(w))
+ });
+ if($('#sort').value==='low')data.sort((a,b)=>a.price-b.price);
+ if($('#sort').value==='high')data.sort((a,b)=>b.price-a.price);
+ $('#resultCount').textContent=data.length+t(' parça',data.length===1?' piece':' pieces');
+ $('#empty').hidden=data.length>0;
+ if(!publicProduct){
+  $('#clearEdit').hidden=!edit;
+  $('#clearEdit').textContent=(edit==='saved'?t('Favoriler','Favourites'):document.querySelector('[data-edit="'+edit+'"]')?.textContent||'')+'  ×';
+  $('#emptyMsg').textContent=edit==='saved'&&!fav.size?t('Henüz favori yok. Ürünlerdeki kalbe dokun.','Tap the heart on a piece to save it.'):t('Eşleşen parça bulunamadı.','No matching pieces.');
+ }
+ $('#grid').innerHTML=data.map(p=>`<article class="product">${like(p)}<a class="product-image" href="urun/${p.id}/" aria-label="${p.name}"><img src="${photos(p)[0].src}" alt="${p.name} — ${t(p.color,texts[p.color])}" loading="lazy"><span class="view-product">${t('ÜRÜNÜ İNCELE','VIEW PIECE')}</span></a><div class="product-info"><div><a href="urun/${p.id}/">${p.name}</a><small>${t(p.color,texts[p.color])}</small></div><span class="price"><span class="draft-price">${t('Taslak fiyat','Draft price')}</span>${money(p.price)}</span></div></article>`).join('')
+}
+function setFilter(f){
+ filter=f;
+ document.querySelectorAll('[data-filter]').forEach(b=>{const a=b.dataset.filter===f;b.classList.toggle('active',a);b.setAttribute('aria-pressed',a)});
+ renderGrid()
+}
+function choose(key,category='all'){
+ edit=key;
+ term=$('#search').value='';
+ setFilter(category);
+ const url=new URL(location.href);
+ if(key)url.searchParams.set('edit',key);else url.searchParams.delete('edit');
+ url.hash='collection';history.replaceState(null,'',url);
+ $('#collection').scrollIntoView()
+}
+$('#saved').onclick=()=>publicProduct?location.assign('index.html?edit=saved#collection'):choose(edit==='saved'?'':'saved');
+function markSaved(){$('#saved').classList.toggle('filled',fav.size>0)}
+markSaved();
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-like]');
+ if(!b)return;
+ const id=b.dataset.like;
+ if(fav.has(id))fav.delete(id);else fav.add(id);
+ b.setAttribute('aria-pressed',fav.has(id));markSaved();
+ try{localStorage.setItem('monderive-favs',JSON.stringify([...fav]))}catch{toast(t('Favoriler kaydedilemedi','Could not save favourites'))}
+ if(edit==='saved')renderGrid()
+});
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>choose(b.dataset.edit));
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
+$('#sort').onchange=renderGrid;
+$('#search').oninput=e=>{term=foldSearch(e.target.value);renderGrid()};
+$('#searchBtn').onclick=()=>{
+ if(publicProduct){location.href='index.html?search=1#collection';return}
+ $('#searchPanel').hidden=false;$('#collection').scrollIntoView();$('#search').focus({preventScroll:true})
+};
+if(!publicProduct)$('#clearEdit').onclick=()=>choose('');
+$('#clearSearch').onclick=()=>choose('');
+$('#tailorBtn').onclick=()=>choose('','tailoring');
+$('#menuBtn').onclick=()=>$('#menuBtn').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
+$('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')};
+function detail(id){
+ const p=byId(id), gallery=photos(p),note=notes[id];
+ $('#pageProduct').innerHTML=`<div class="product-detail"><div class="detail-photo">
+ <button id="enlarge" aria-label="${t('Fotoğrafı büyüt','Zoom image')}"><img id="detailImage" src="${gallery[0].src}" alt="${p.name} — ${gallery[0].label}"><span>＋</span></button>
+ <div class="photo-switch" role="group" aria-label="${t('Ürün görselleri','Product photos')}">${gallery.map(({key,label,src},i)=>
  `<button data-photo="${key}" aria-pressed="${i===0}"><img src="${src}" alt="" width="36" height="48">${label}</button>`
-).join('')}</div></div><div class="detail-content"><p class="eyebrow">THE CITY EDIT &nbsp; / &nbsp; ${p.id}</p><h2 id="productTitle">${p.name}</h2><div class="price"><span class="draft-price">Taslak fiyat</span>${money(p.price)}</div><p>${p.description}</p><p><strong>Renk:</strong> ${p.color}</p><div id="sizeLabel">Beden seçin</div><div role="group" aria-labelledby="sizeLabel" class="sizes">${p.sizes.map(s=>`<button data-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div><button id="addBag" class="button dark">ÖNİZLEME SEPETİNE EKLE</button><p class="fine" id="sizeHelp" aria-live="polite">Beden ve ürün bilgileri kaynak katalogdan alınmıştır. Stok ve fiziksel kalıp doğrulaması gereklidir.</p></div></div>`;if(!publicProduct){$('#productDialog').showModal();document.body.style.overflow='hidden'}}
-$('#grid').addEventListener('click',e=>{let b=e.target.closest('[data-product]');if(b)detail(b.dataset.product)});(publicProduct?$('#pageProduct'):$('#productBody')).addEventListener('click',e=>{const s=e.target.closest('[data-size]'),p=e.target.closest('[data-photo]');if(s){selectedSize=Number(s.dataset.size);document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b===s));$('#sizeHelp').textContent='Seçilen beden: '+selectedSize;}if(p){$('#detailImage').src=p.querySelector('img').getAttribute('src');$('#detailImage').alt=selection.name+' — '+p.textContent;document.querySelectorAll('[data-photo]').forEach(b=>b.setAttribute('aria-pressed',b===p))}if(e.target.closest('#addBag')){if(selectedSize===null){$('#sizeHelp').textContent='Lütfen önce beden seçin.';document.querySelector('[data-size]').focus();return}let row=bag.find(x=>x.id===selection.id&&x.size===selectedSize);if(row){if(row.qty<20)row.qty++}else bag.push({id:selection.id,size:selectedSize,qty:1});saveBag();if(!publicProduct)$('#productDialog').close();openBag()}});
-let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2300)}function saveBag(){try{localStorage.setItem('monderive-bag-v1',JSON.stringify(bag))}catch{}$('#bagCount').textContent=bag.reduce((a,x)=>a+x.qty,0);renderBag()}
-function renderBag(){if(!bag.length){$('#bagItems').innerHTML='<p>Sepetiniz henüz boş.</p>';$('#bagBottom').innerHTML='<button class="button dark" id="continueBtn">KOLEKSİYONA DÖN</button>';return}$('#bagItems').innerHTML=bag.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="bag-row"><img src="${photos(p)[0].src}" alt="${p.name}"><div><h3>${p.name}</h3><p>${p.color} · Beden ${x.size}</p><p>${money(p.price*x.qty)}</p><div class="qty"><button data-dec="${i}" aria-label="Adedi azalt">−</button><b>${x.qty}</b><button data-inc="${i}" aria-label="Adedi artır">+</button></div><button class="remove" data-remove="${i}">Kaldır</button></div></div>`}).join('');$('#bagBottom').innerHTML=`<div class="bag-total"><span>Taslak toplam</span><span>${money(bag.reduce((a,x)=>a+x.qty*products.find(p=>p.id===x.id).price,0))}</span></div><p class="bag-note">Bu yalnızca tasarım önizlemesidir; sipariş veya ödeme alınmaz.</p><button class="button dark" id="continueBtn">ALIŞVERİŞE DEVAM ET</button>`}
-function openBag(){renderBag();if(!$('#bagDialog').open)$('#bagDialog').showModal();document.body.style.overflow='hidden'}$('#bagBtn').addEventListener('click',openBag);$('#bagDialog').addEventListener('click',e=>{for(let k of ['dec','inc','remove']){let b=e.target.closest('[data-'+k+']');if(b){let i=Number(b.dataset[k]);if(k==='remove'||(k==='dec'&&bag[i].qty===1))bag.splice(i,1);else if(k==='inc'){if(bag[i].qty<20)bag[i].qty++}else bag[i].qty--;saveBag();return}}if(e.target.closest('#continueBtn'))$('#bagDialog').close()});$('#productClose').addEventListener('click',()=>$('#productDialog').close());$('#bagClose').addEventListener('click',()=>$('#bagDialog').close());for(let dialog of document.querySelectorAll('dialog')){dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.style.overflow=''});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})}renderGrid();saveBag();if(publicProduct){detail(publicProduct);document.title=selection.name+' | MONDÉRIVE';}else if(new URLSearchParams(location.search).has('search')){$('#searchPanel').hidden=false;$('#search').focus();}
+ ).join('')}</div></div>
+ <div class="detail-content"><div class="byline"><p class="eyebrow">THE CITY EDIT &nbsp; / &nbsp; ${id}</p>${like(p)}</div>
+ <h2 id="productTitle">${p.name}</h2><div class="price"><span class="draft-price">${t('Taslak fiyat','Draft price')}</span>${money(p.price)}</div>
+ <p>${t(p.description,note[0])}</p><p><strong>${t('Renk','Colour')}</strong> · ${t(p.color,texts[p.color])}</p>
+ <div id="sizeLabel">${t('Beden seçin','Select size')}</div><div role="group" aria-labelledby="sizeLabel" class="sizes">${p.sizes.map(s=>`<button data-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
+ <details id="guide"><summary>${t('Beden ve ölçü rehberi','Size and measurement guide')}</summary>
+ <p>${t('Katalog bedenleri','Catalogue sizes')} · ${p.sizes.join(' / ')}</p>
+ <p>${t('Mezurayı yere paralel tut. Göğsünün en dolgun, belinin en dar, kalçanın en geniş yerinden sıkmadan ölç.','Keep the tape level. Measure around the fullest part of your bust and hips and the narrowest part of your waist without pulling tight.')}</p>
+ <p>${t('Bu modelin santimetre ölçüleri henüz doğrulanmadı. Fotoğraftan beden tahmini yapma.','Measurements in centimetres are unconfirmed. Do not estimate size from the photos.')}</p></details>
+ <button id="addBag" class="button dark">${t('ÖNİZLEME SEPETİNE EKLE','ADD TO PREVIEW BAG')}</button>
+ <p class="fine" id="sizeHelp" aria-live="polite">${t('Stok ve kalıp onayı bekleniyor.','Stock and fit are pending confirmation.')}</p>
+ <aside class="styling"><div class="folio">${t('EDİTÖRÜN KOMBİNİ','STYLING NOTES')}</div><p>${t(note[1],note[2])}</p></aside></div></div>`;
+ const image=$('#detailImage'),buttons=[...document.querySelectorAll('[data-photo]')];
+ let index=0,start;
+ function show(i){
+  index=(i+gallery.length)%gallery.length;
+  image.src=gallery[index].src;image.alt=p.name+' — '+gallery[index].label;
+  buttons.forEach((b,n)=>b.setAttribute('aria-pressed',index===n))
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>show(i));
+ $('#enlarge').ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+ $('#enlarge').ontouchend=e=>{
+  if(!start)return;
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();show(index+(dx<0?1:-1))}
+  start=null
+ };
+ $('#enlarge').onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}
+ };
+ $('#enlarge').onclick=()=>{
+  const large=$('#pan img');
+  large.src=image.src;large.alt=image.alt;
+  $('#zoom').showModal();document.body.style.overflow='hidden';
+  $('#pan').scrollLeft=($('#pan').scrollWidth-$('#pan').clientWidth)/2;$('#pan').scrollTop=0
+ };
+ $('#zoomClose').onclick=()=>$('#zoom').close();
+ $('#pan').onclick=()=>$('#zoom').close();
+ document.querySelectorAll('[data-size]').forEach(s=>s.onclick=()=>{
+  selectedSize=Number(s.dataset.size);
+  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b===s));
+  $('#sizeHelp').textContent=t('Seçilen beden','Selected size')+' · '+selectedSize
+ });
+ $('#addBag').onclick=()=>{
+  if(selectedSize===null){$('#sizeHelp').textContent=t('Lütfen önce beden seçin.','Please select a size first.');document.querySelector('[data-size]').focus();return}
+  const row=bag.find(x=>x.id===id&&x.size===selectedSize);
+  if(row){if(row.qty<20)row.qty++}else bag.push({id,size:selectedSize,qty:1});
+  saveBag();openBag()
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+$('#bagClose').onclick=()=>$('#bagDialog').close();
+
+
+let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2300)}function saveBag(){try{localStorage.setItem('monderive-bag-v1',JSON.stringify(bag))}catch{toast(t('Sepet kaydedilemedi','Could not save bag'))}$('#bagCount').textContent=bag.reduce((a,x)=>a+x.qty,0);renderBag()}
+function renderBag(){if(!bag.length){$('#bagItems').innerHTML=t('<p>Sepetiniz henüz boş.</p>','<p>Your bag is empty.</p>');$('#bagBottom').innerHTML=`<button class="button dark" id="continueBtn">${t("Kapat","Close")}</button>`;return}$('#bagItems').innerHTML=bag.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="bag-row"><img src="${photos(p)[0].src}" alt="${p.name}"><div><h3>${p.name}</h3><p>${t(p.color,texts[p.color])} · ${t('Beden','Size')} ${x.size}</p><p>${money(p.price*x.qty)}</p><div class="qty"><button data-dec="${i}" aria-label="${t('Adedi azalt','Decrease quantity')}">−</button><b>${x.qty}</b><button data-inc="${i}" aria-label="${t('Adedi artır','Increase quantity')}">+</button></div><button class="remove" data-remove="${i}">${t('Kaldır','Remove')}</button></div></div>`}).join('');$('#bagBottom').innerHTML=`<div class="bag-total"><span>${t('Taslak toplam','Draft total')}</span><span>${money(bag.reduce((a,x)=>a+x.qty*products.find(p=>p.id===x.id).price,0))}</span></div><p class="bag-note">${t('Bu yalnızca tasarım önizlemesidir; sipariş veya ödeme alınmaz.','Preview only. No orders or payments are accepted.')}</p><button class="button dark" id="continueBtn">${t('ALIŞVERİŞE DEVAM ET','CONTINUE BROWSING')}</button>`}
+function openBag(){renderBag();if(!$('#bagDialog').open)$('#bagDialog').showModal();document.body.style.overflow='hidden'}$('#bagBtn').addEventListener('click',openBag);$('#bagDialog').addEventListener('click',e=>{for(let k of ['dec','inc','remove']){let b=e.target.closest('[data-'+k+']');if(b){let i=Number(b.dataset[k]);if(k==='remove'||(k==='dec'&&bag[i].qty===1))bag.splice(i,1);else if(k==='inc'){if(bag[i].qty<20)bag[i].qty++}else bag[i].qty--;saveBag();return}}if(e.target.closest('#continueBtn'))$('#bagDialog').close()});for(let dialog of document.querySelectorAll('dialog')){dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.style.overflow=''});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})}renderGrid();saveBag();if(publicProduct){detail(publicProduct);document.title=byId(publicProduct).name+' | MONDÉRIVE';}else if(new URLSearchParams(location.search).has('search')){$('#searchPanel').hidden=false;$('#search').focus();}
