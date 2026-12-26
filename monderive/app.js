@@ -4,6 +4,8 @@ const products=[
 {id:'TR26027-34',name:'The Opera Wrap',color:'Siyah',category:'dress',price:17000,sizes:[42, 44, 46, 48],description:'Kruvaze ön, tokalı kemer ve asimetrik kapanan etek.'},
 {id:'TR27058-32',name:'The Étoile',color:'Siyah',category:'dress',price:15000,sizes:[36, 38, 40, 42],description:'V yakalı, iri düğmeli ve truvakar kollu midi elbise.'},
 {id:'TR27084-30',name:'The Lace Mini',color:'Siyah',category:'dress',price:15000,sizes:[36, 38, 40],description:'Kapalı yaka, uzun dantel kollar ve hafifçe açılan kısa etek.'},
+{id:'TR27010-38',name:'The Piano Dress',color:'Kahve',category:'dress',price:15000,sizes:[36,38,40,42],description:'Gömlek yakalı, kemerli ve önden düğmeli kahverengi midi elbise.'},
+{id:'TR27022-26',name:'The Espresso Suit',color:'Kahve',category:'tailoring',price:17000,sizes:[36,38,40,42],description:'Gümüş tonlu düğmelerle süslenmiş fermuarlı ceket ve kahverengi pantolon.'},
 {id:'TR26078-27',name:'The Off Shoulder',color:'Siyah',category:'dress',price:9500,sizes:[36,38,40,42],description:'Omuzları açıkta bırakan geniş bant yaka ve düz kesim kısa elbise.'},
 {id:'TR27034-55',name:'The Noir Suit',color:'Siyah',category:'tailoring',price:14000,sizes:[36,38,40,42],description:'Bel hattına oturan kısa ceket ve bilekte biten dar paça pantolon.'},
 {id:'TR26636-27',name:'The Jade',color:'Koyu yeşil',category:'dress',price:9500,sizes:[36,38,40,42],description:'Düz straplez yaka, belirgin bel hattı ve kısa etek.'},
@@ -31,10 +33,12 @@ const texts={
  'MONDÉRIVE':'MONDÉRIVE','Taslak fiyatlar · Satış kapalı':'Draft prices · Sales closed','Koleksiyona geç':'Skip to collection','Menüyü aç':'Menu','Favoriler':'Favourites','Ara':'Search','Sepeti aç':'Open bag','Sepetiniz':'Your bag','Sepeti kapat':'Close bag','Kapat':'Close','Yakın görünüm':'Close-up','MONDÉRIVE ana sayfa':'MONDÉRIVE home',
  'Koleksiyon':'Collection','Editoryal':'Editorial','Koleksiyonu keşfet ↓':'Explore the collection ↓','Son vapur kalktı. Otelin pirinç kapıları aralanıyor. Siyah bir elbise ve henüz bitmeyen bir gece.':'The last ferry has left. Brass hotel doors swing open. A black dress, and a night that isn’t over yet.',
  'Editörün seçkileri':'The editor’s picks','Gece siyahı':'Midnight black','Şehrin yüzleri':'Faces of the city','Yeşil tonları':'Shades of green','Toprak tonları':'Earth tones','Gece koleksiyonu':'Evening collection','KEŞFET ↓':'EXPLORE ↓','Yeni koleksiyon':'New collection','Ürün kategorisi':'Category','Tümü':'All','Elbiseler':'Dresses','Takımlar':'Suits','Sırala':'Sort','Seçkimiz':'Featured','Fiyat: düşükten':'Price: low first','Fiyat: yüksekten':'Price: high first','Aramayı kapat':'Close search','Koleksiyonda ara':'Search the collection','Örn. siyah elbise 42':'e.g. black dress 42','Aramayı temizle':'Clear filters','Aramanıza uygun parça bulunamadı.':'No matching pieces.',
- 'Gece':'Night','mesaisi.':'shift.','Antrasit çizgiler ya da baştan aşağı siyah. Geceye iki farklı takım.':'Charcoal pinstripes or head-to-toe black. Two suits for the evening.','TAKIMLARI KEŞFET':'EXPLORE SUITS','Şehirde antrasit çizgili takım':'Charcoal pinstripe suit in the city','Siyah ceket ve pantolon':'Black jacket and trousers','Koleksiyona dön':'Back to collection','Keşfet':'Explore','Bilgilendirme':'Information','Seçkiden daha fazlası':'More from the collection','Sipariş ve ödeme kapalı':'Orders and payments are closed','Manken görselleri yapay zekâ ile hazırlanmıştır. Beden ve stok bilgileri satış öncesinde doğrulanacaktır.':'Model images are AI-generated. Sizes and stock will be confirmed before sales begin.',
+ 'Gece':'Night','mesaisi.':'shift.','Antrasit çizgiler, koyu kahve ve siyah. Geceye üç farklı takım.':'Charcoal pinstripes, espresso and black. Three suits for the evening.','TAKIMLARI KEŞFET':'EXPLORE SUITS','Şehirde antrasit çizgili takım':'Charcoal pinstripe suit in the city','Siyah ceket ve pantolon':'Black jacket and trousers','Koleksiyona dön':'Back to collection','Keşfet':'Explore','Bilgilendirme':'Information','Seçkiden daha fazlası':'More from the collection','Sipariş ve ödeme kapalı':'Orders and payments are closed','Manken görselleri yapay zekâ ile hazırlanmıştır. Beden ve stok bilgileri satış öncesinde doğrulanacaktır.':'Model images are AI-generated. Sizes and stock will be confirmed before sales begin.',
  'Siyah':'Black','Krem':'Ivory','Bordo':'Burgundy','Zümrüt':'Emerald','Antrasit':'Charcoal','Petrol yeşili':'Teal','Koyu yeşil':'Dark green','Petrol mavisi':'Petrol blue','Taba':'Camel','Kahve':'Brown'
 };
 const notes={
+ 'TR27022-26':['A zip-front jacket with silver-tone buttons and matching brown trousers.','Ceketin düğmelerini gümüş tonlu küpelerle vurgula.','Echo the jacket buttons with silver-tone earrings.'],
+ 'TR27010-38':['A brown belted midi dress with a shirt collar and button front.','İnce kemeri sade bir küpe ve siyah topuklularla tamamla.','Pair the slim belt with simple earrings and black heels.'],
  'TR27082-34':['A keyhole neckline and short sleeves edged with fine contrast piping.','Yakayı öne çıkarmak için saçını ensede topla.','A low bun leaves the neckline in focus.'],
  'TR26027-34':['A wrap front, buckled belt and asymmetric skirt.','Kemer tokasını küçük metal küpelerle tamamla.','Echo the buckle with small metallic earrings.'],
  'TR27058-32':['A V-neck midi dress with statement buttons and three-quarter sleeves.','Düğmeleri ön planda bırakmak için ince bir bileklik seç.','Pair the statement buttons with a slim bracelet.'],
@@ -223,7 +227,7 @@ function swipe(element,move){
  };
 }
 if(!publicProduct){
- const looks=['TR27082-34','TR26027-34','TR27058-32','TR27084-30'].map(byId);
+ const looks=['TR27082-34','TR26027-34','TR27058-32','TR27084-30','TR27010-38','TR27022-26'].map(byId);
  const book=$('#book'),image=$('#frameImage'),link=$('#frameLink');
  const number=n=>String(n).padStart(2,'0');
  let index=0;
@@ -257,13 +261,89 @@ if(!publicProduct){
  };
  swipe(image,step=>frame(index+step))
 }
+// Centre and width of each garment detail on a 180-unit-wide reference photograph.
+const cuts={
+ 'TR24096-32':[92,86,46], 'TR26027-34':[87,130,48], 'TR26056-25':[92,111,48],
+ 'TR26078-27':[86,73,52], 'TR26520-29':[87,132,50], 'TR26636-27':[88,88,40],
+ 'TR27001-33':[86,88,42], 'TR27003-34':[91,131,51], 'TR27010-38':[89,122,50],
+ 'TR27022-26':[96,111,52], 'TR27024-32':[93,128,51], 'TR27028-30':[84,109,54],
+ 'TR27032-55':[91,124,58], 'TR27034-55':[95,83,48], 'TR27036-32':[91,124,50],
+ 'TR27058-32':[87,125,47], 'TR27082-34':[86,110,44], 'TR27084-30':[108,116,42]
+};
+function setupZoom(id,image){
+ const dialog=$('#zoom'),pan=$('#pan'),pic=$('#pan img');
+ const [cx,cy,side]=cuts[id];
+ const detailLabel=t('Ürün detayı','Garment detail');
+ const fullLabel=t('Editoryal','Editorial');
+ const opener=$('#cutOpen');
+ dialog.insertAdjacentHTML('beforeend',`
+  <div class="zoom-tools">
+   <button id="fullView">${fullLabel}</button><button id="cutView">${detailLabel}</button>
+   <button id="less" aria-label="${t('Uzaklaştır','Zoom out')}">−</button>
+   <output id="factor"></output>
+   <button id="more" aria-label="${t('Yakınlaştır','Zoom in')}">+</button>
+  </div>`);
+ pan.tabIndex=0;
+ pan.setAttribute('aria-label',t('Görseli kaydır','Pan image'));
+ const stage=document.createElement('div');
+ pan.append(stage);stage.append(pic);pic.draggable=false;
+ let cut=false,level=2,drag;
+ function scale(next,x,y){
+  const w=pan.clientWidth,h=pan.clientHeight;
+  x??=(pan.scrollLeft+w/2)/pan.scrollWidth;
+  y??=(pan.scrollTop+h/2)/pan.scrollHeight;
+  level=Math.max(1,Math.min(4,next));
+  const ratio=cut?1:image.naturalWidth/image.naturalHeight||.75;
+  const width=Math.min(w,h*ratio,cut?600:Infinity)*level;
+  stage.style.width=width+'px';stage.style.height=width/ratio+'px';
+  pan.scrollLeft=x*pan.scrollWidth-w/2;
+  pan.scrollTop=y*pan.scrollHeight-h/2;
+  $('#factor').textContent=level+'×';
+  $('#less').disabled=level===1;$('#more').disabled=level===4
+ }
+ function view(isCut,x=.5,y=.4){
+  cut=isCut;
+  if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden'}
+  $('#fullView').setAttribute('aria-pressed',!cut);
+  $('#cutView').setAttribute('aria-pressed',cut);
+  pic.alt=cut?byId(id).name+' — '+detailLabel:image.alt;
+  pic.style.width=cut?18000/side+'%':'100%';
+  pic.style.left=cut?(50-100*cx/side)+'%':'0';
+  pic.style.top=cut?(50-100*cy/side)+'%':'0';
+  pic.src=cut?'assets/'+id+'-original.webp':image.src;
+  scale(cut?1:2,x,cut ? .5 : y)
+ }
+ $('#enlarge').onclick=e=>{
+  const r=image.getBoundingClientRect();
+  if(e.detail&&e.target===image)view(false,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+  else view(false)
+ };
+ opener.onclick=$('#cutView').onclick=()=>view(true);
+ $('#fullView').onclick=()=>view(false);
+ $('#zoomClose').onclick=()=>dialog.close();
+ $('#more').onclick=()=>scale(level+1);
+ $('#less').onclick=()=>scale(level-1);
+ dialog.onkeydown=e=>{
+  if(['+','=','-'].includes(e.key)){e.preventDefault();scale(level+(e.key==='-'?-1:1))}
+ };
+ pan.onpointerdown=e=>{
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  pan.setPointerCapture(e.pointerId);
+  drag=[e.clientX+pan.scrollLeft,e.clientY+pan.scrollTop]
+ };
+ pan.onpointermove=e=>{if(drag){pan.scrollLeft=drag[0]-e.clientX;pan.scrollTop=drag[1]-e.clientY}};
+ pan.onlostpointercapture=()=>{drag=null};
+ dialog.addEventListener('close',()=>{pic.removeAttribute('src');drag=null});
+ window.addEventListener('resize',()=>{if(dialog.open)scale(level,.5,.5)})
+}
 function detail(id){
  const p=byId(id), gallery=photos(p),note=notes[id];
  $('#pageProduct').innerHTML=`<div class="product-detail"><div class="detail-photo">
  <button id="enlarge" aria-label="${t('Fotoğrafı büyüt','Zoom image')}"><img id="detailImage" src="${gallery[0].src}" alt="${p.name} — ${gallery[0].label}"><span>＋</span></button>
  ${gallery.length>1?`<div class="photo-switch" role="group" aria-label="${t('Ürün görselleri','Product photos')}">${gallery.map(({key,label,src},i)=>
  `<button data-photo="${key}" aria-pressed="${i===0}"><img src="${src}" alt="" width="36" height="48">${label}</button>`
- ).join('')}</div>`:''}</div>
+ ).join('')}</div>`:''}
+ <button id="cutOpen" class="text-link" aria-haspopup="dialog">${t('Ürün detayını incele','View garment detail')} ↗</button></div>
  <div class="detail-content"><div class="byline"><p class="eyebrow">THE CITY EDIT &nbsp; / &nbsp; ${id}</p>${like(p)}</div>
  <h1 id="productTitle">${p.name}</h1><div class="price">${money(p.price)}</div>
  <p>${t(p.description,note[0])}</p><p><strong>${t('Renk','Colour')}</strong> · ${t(p.color,texts[p.color])}</p>
@@ -289,14 +369,7 @@ function detail(id){
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}
  };
  }
- $('#enlarge').onclick=()=>{
-  const large=$('#pan img');
-  large.src=image.src;large.alt=image.alt;
-  $('#zoom').showModal();document.body.style.overflow='hidden';
-  $('#pan').scrollLeft=($('#pan').scrollWidth-$('#pan').clientWidth)/2;$('#pan').scrollTop=0
- };
- $('#zoomClose').onclick=()=>$('#zoom').close();
- $('#pan').onclick=()=>$('#zoom').close();
+ setupZoom(id,image);
  document.querySelectorAll('[data-size]').forEach(s=>s.onclick=()=>{
   selectedSize=Number(s.dataset.size);
   document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b===s));

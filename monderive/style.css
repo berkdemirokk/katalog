@@ -78,8 +78,19 @@ summary{padding:14px 0;cursor:pointer}
 #detailImage{width:auto;height:auto;max-width:100%;max-height:min(65vw,73svh);object-fit:contain}
 #zoom{background:#171513;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
 #zoomClose{position:fixed;right:16px;top:16px;font-size:26px;background:white;width:48px;height:48px;border-radius:50%;z-index:1}
-#pan{overflow:auto;height:100%;cursor:zoom-out}
-#pan img{width:max(110svh,165vw);max-width:2000px;margin:auto}
+#pan{overflow:auto;overscroll-behavior:contain;height:calc(100% - 66px - env(safe-area-inset-bottom));cursor:grab;display:flex;user-select:none}
+#pan:active{cursor:grabbing}
+#pan>div{position:relative;overflow:hidden;flex:none;margin:auto}
+#cutOpen{display:block;margin:6px auto;padding:12px 0;font-size:14px}
+.zoom-tools{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,18px);height:66px;color:white;background:#171513}
+.zoom-tools button,.zoom-tools output{color:inherit;font:14px var(--sans);padding:0 7px}
+.zoom-tools button{height:44px;border-bottom:1px solid transparent}
+.zoom-tools button[aria-pressed=true]{border-color:currentColor}
+.zoom-tools button:disabled{opacity:.42}
+#more,#less{width:44px;font-size:24px}
+#zoom :focus-visible{outline:2px solid #d4b483;outline-offset:-2px}
+@media(max-width:360px){.zoom-tools button,.zoom-tools output{font-size:12px;padding:0 4px}}
+#pan img{position:absolute;max-width:none;height:auto;pointer-events:none}
 @media(max-width:1000px){.copy{padding-left:4vw}.copy p{width:56%}.inset{right:2vw}}
 @media(max-width:760px){
  .cover{display:block;position:relative;color:white;background:#161412}
@@ -176,6 +187,7 @@ summary{padding:14px 0;cursor:pointer}
  #openBook{display:flex;align-items:center;gap:6px;width:100%;height:50px;font-size:21px;padding:0}
  #openBook .folio{margin:0 auto 0 0;font-size:9px}
  #frames button{width:100%;min-width:0}
+ #frames{display:grid;grid-template-columns:repeat(3,1fr)}
 
 }
 @media(prefers-reduced-motion:no-preference){
