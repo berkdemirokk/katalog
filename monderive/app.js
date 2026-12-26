@@ -75,7 +75,7 @@ function like(p){
  return `<button class="like" data-like="${p.id}" aria-label="${t('Favoriler','Favourites')} · ${p.name}" aria-pressed="${fav.has(p.id)}">${heart}</button>`
 }
 function photos(p){
- const views=[['campaign','After Hours',''],['original',t('Katalog','Catalogue'),'-original']];
+ const views=[['campaign','After Hours','']];
  if(p.city)views.unshift(['city','City Edit','-city']);
  if(['TR26078-27','TR27003-34'].includes(p.id))views.splice(1,0,['story',t('Editoryal','Editorial'),'-story']);
  return views.map(([key,label,suffix])=>({key,label,src:'assets/'+p.id+suffix+'.webp'}));
@@ -89,6 +89,23 @@ const edits={
 };
 let edit=publicProduct?'':params.get('edit');
 if(!Object.hasOwn(edits,edit))edit='';
+if(!publicProduct){
+ const toggle=document.createElement('button');
+ toggle.className='layout-toggle';toggle.type='button';
+ const label=t('Büyük görseller','Larger images');
+ toggle.setAttribute('aria-label',label);toggle.title=label;
+ toggle.innerHTML='<span aria-hidden="true"></span>';
+ $('#resultCount').after(toggle);
+ function layout(big){
+  $('#grid').classList.toggle('wide',big);
+  toggle.setAttribute('aria-pressed',String(big));
+ }
+ layout(read('monderive-wide',false)===true);
+ toggle.onclick=()=>{
+  const big=!$('#grid').classList.contains('wide');layout(big);
+  try{localStorage.setItem('monderive-wide',JSON.stringify(big))}catch{}
+ };
+}
 function renderGrid(){
  const data=products.filter(p=>{
   if(p.id===publicProduct||(filter!=='all'&&p.category!==filter)||(edit&&!edits[edit](p)))return false;
@@ -104,7 +121,7 @@ function renderGrid(){
   $('#clearEdit').textContent=(edit==='saved'?t('Favoriler','Favourites'):document.querySelector('[data-edit="'+edit+'"]')?.textContent||'')+'  ×';
   $('#emptyMsg').textContent=edit==='saved'&&!fav.size?t('Henüz favori yok. Ürünlerdeki kalbe dokun.','Tap the heart on a piece to save it.'):t('Eşleşen parça bulunamadı.','No matching pieces.');
  }
- $('#grid').innerHTML=data.map(p=>`<article class="product">${like(p)}<a class="product-image" href="urun/${p.id}/" aria-label="${p.name}"><img src="${photos(p)[0].src}" alt="${p.name} — ${t(p.color,texts[p.color])}" loading="lazy"><span class="view-product">${t('ÜRÜNÜ İNCELE','VIEW PIECE')}</span></a><div class="product-info"><div><a href="urun/${p.id}/">${p.name}</a><small>${t(p.color,texts[p.color])}</small></div><span class="price"><span class="draft-price">${t('Fiyat','Price')}</span>${money(p.price)}</span></div></article>`).join('')
+ $('#grid').innerHTML=data.map(p=>{const shots=photos(p);return `<article class="product">${like(p)}<a class="product-image" href="urun/${p.id}/" aria-label="${p.name}"><img src="${shots[0].src}" alt="${p.name} — ${t(p.color,texts[p.color])}" loading="lazy">${shots.length>1?`<img class="alternate" src="${shots[1].src}" alt="" loading="lazy">`:""}<span class="view-product">${t('ÜRÜNÜ İNCELE','VIEW PIECE')}</span></a><div class="product-info"><div><a href="urun/${p.id}/">${p.name}</a><small>${t(p.color,texts[p.color])}</small></div><span class="price">${money(p.price)}</span></div></article>`}).join('')
 }
 function setFilter(f){
  filter=f;
@@ -149,15 +166,15 @@ function detail(id){
  const p=byId(id), gallery=photos(p),note=notes[id];
  $('#pageProduct').innerHTML=`<div class="product-detail"><div class="detail-photo">
  <button id="enlarge" aria-label="${t('Fotoğrafı büyüt','Zoom image')}"><img id="detailImage" src="${gallery[0].src}" alt="${p.name} — ${gallery[0].label}"><span>＋</span></button>
- <div class="photo-switch" role="group" aria-label="${t('Ürün görselleri','Product photos')}">${gallery.map(({key,label,src},i)=>
+ ${gallery.length>1?`<div class="photo-switch" role="group" aria-label="${t('Ürün görselleri','Product photos')}">${gallery.map(({key,label,src},i)=>
  `<button data-photo="${key}" aria-pressed="${i===0}"><img src="${src}" alt="" width="36" height="48">${label}</button>`
- ).join('')}</div></div>
+ ).join('')}</div>`:''}</div>
  <div class="detail-content"><div class="byline"><p class="eyebrow">THE CITY EDIT &nbsp; / &nbsp; ${id}</p>${like(p)}</div>
- <h2 id="productTitle">${p.name}</h2><div class="price"><span class="draft-price">${t('Fiyat','Price')}</span>${money(p.price)}</div>
+ <h1 id="productTitle">${p.name}</h1><div class="price">${money(p.price)}</div>
  <p>${t(p.description,note[0])}</p><p><strong>${t('Renk','Colour')}</strong> · ${t(p.color,texts[p.color])}</p>
  <div id="sizeLabel">${t('Beden seçin','Select size')}</div><div role="group" aria-labelledby="sizeLabel" class="sizes">${p.sizes.map(s=>`<button data-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
  <details id="guide"><summary>${t('Beden ve ölçü rehberi','Size and measurement guide')}</summary>
- <p>${t('Katalog bedenleri','Catalogue sizes')} · ${p.sizes.join(' / ')}</p>
+ <p>${t('Beden seçenekleri','Size options')} · ${p.sizes.join(' / ')}</p>
  <p>${t('Mezurayı yere paralel tut. Göğsünün en dolgun, belinin en dar, kalçanın en geniş yerinden sıkmadan ölç.','Keep the tape level. Measure around the fullest part of your bust and hips and the narrowest part of your waist without pulling tight.')}</p>
  <p>${t('Bu modelin santimetre ölçüleri henüz doğrulanmadı. Fotoğraftan beden tahmini yapma.','Measurements in centimetres are unconfirmed. Do not estimate size from the photos.')}</p></details>
  <button id="addBag" class="button dark">${t('SEPETE EKLE','ADD TO BAG')}</button>
@@ -171,6 +188,7 @@ function detail(id){
   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',index===n))
  }
  buttons.forEach((b,i)=>b.onclick=()=>show(i));
+ if(gallery.length>1){
  $('#enlarge').ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
  $('#enlarge').ontouchend=e=>{
   if(!start)return;
@@ -181,6 +199,7 @@ function detail(id){
  $('#enlarge').onkeydown=e=>{
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}
  };
+ }
  $('#enlarge').onclick=()=>{
   const large=$('#pan img');
   large.src=image.src;large.alt=image.alt;
