@@ -108,7 +108,7 @@ function photos(p){
  const views=[['campaign',p.issue?'Entre Actes':'After Hours','']];
  if(p.city)views.unshift(['city','City Edit','-city']);
  if(['TR26078-27','TR27003-34'].includes(p.id))views.splice(1,0,['story',t('Editoryal','Editorial'),'-story']);
- return views.map(([key,label,suffix])=>({key,label,src:'assets/'+p.id+suffix+'.webp'}));
+ return views.map(([key,label,suffix])=>({key,label,src:'assets/'+p.id+suffix+'.webp'+(p.issue?'?v=entre2':'')}));
 }
 const edits={
  issue:p=>p.issue,
