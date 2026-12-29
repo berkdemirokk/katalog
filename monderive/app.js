@@ -93,6 +93,26 @@ $('#language').onclick=()=>{
  try{localStorage.setItem('monderive-lang',JSON.stringify(t('en','tr')));location.reload()}
  catch{toast(t('Tarayıcı depolaması kapalı','Browser storage is disabled'))}
 };
+const starts=Date.parse('2026-12-29T00:00:00+03:00');
+const ends=Date.parse('2027-01-04T00:00:00+03:00');
+const active=()=>Date.now()>=starts && Date.now()<ends;
+const sale=active();
+const offer=t('Yeni yıl · Tüm koleksiyonda %50 indirim','New Year · 50% off the collection');
+if(sale){
+ for(const p of products)if(p.price!=null){p.listPrice=p.price;p.price/=2}
+ const date=new Intl.DateTimeFormat(t('tr-TR','en-GB'),{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric'});
+ $('.preview-note').insertAdjacentHTML('afterend',`<div class="ny-offer"><strong>${offer}</strong><span>${date.formatRange(starts,ends-1)} · 23:59 ${t('TSİ','Istanbul')}</span></div>`);
+}
+function checkOffer(){if(active()!==sale)location.reload()}
+if(Date.now()<ends){
+ setTimeout(checkOffer,Math.max(0,(sale?ends:starts)-Date.now()+100));
+ window.addEventListener('pageshow',checkOffer);
+ document.addEventListener('visibilitychange',checkOffer);
+}
+function priceHTML(p,qty=1){
+ if(p.listPrice==null)return money(p.price==null?null:p.price*qty);
+ return `<span class="ny-price"><del>${money(p.listPrice*qty)}</del> <strong>${money(p.price*qty)}</strong></span>`;
+}
 const byId=id=>products.find(p=>p.id===id);
 let filter='all',term='',selectedSize=null;
 
@@ -161,7 +181,7 @@ function renderGrid(){
   $('#clearEdit').textContent=(edit==='saved'?t('Favoriler','Favourites'):document.querySelector('[data-edit="'+edit+'"]')?.textContent||'')+'  ×';
   $('#emptyMsg').textContent=edit==='saved'&&!fav.size?t('Henüz favori yok. Ürünlerdeki kalbe dokun.','Tap the heart on a piece to save it.'):t('Eşleşen parça bulunamadı.','No matching pieces.');
  }
- $('#grid').innerHTML=data.map(p=>{const shots=photos(p);return `<article class="product${p.issue?" new-issue":""}">${like(p)}<a class="product-image" href="urun/${p.id}/" aria-label="${p.name}"><img src="${shots[0].src}" alt="${p.name} — ${t(p.color,texts[p.color])}" loading="lazy">${shots.length>1?`<img class="alternate" src="${shots[1].src}" alt="" loading="lazy">`:""}<span class="view-product">${t('ÜRÜNÜ İNCELE','VIEW PIECE')}</span></a><div class="product-info"><div><a href="urun/${p.id}/">${p.name}</a><small>${t(p.color,texts[p.color])}${p.issue? t(" · Yeni"," · New"):""}</small></div><span class="price">${money(p.price)}</span></div></article>`}).join('')
+ $('#grid').innerHTML=data.map(p=>{const shots=photos(p);return `<article class="product${p.issue?" new-issue":""}">${like(p)}<a class="product-image" href="urun/${p.id}/" aria-label="${p.name}"><img src="${shots[0].src}" alt="${p.name} — ${t(p.color,texts[p.color])}" loading="lazy">${shots.length>1?`<img class="alternate" src="${shots[1].src}" alt="" loading="lazy">`:""}<span class="view-product">${t('ÜRÜNÜ İNCELE','VIEW PIECE')}</span></a><div class="product-info"><div><a href="urun/${p.id}/">${p.name}</a><small>${t(p.color,texts[p.color])}${p.issue? t(" · Yeni"," · New"):""}</small></div><span class="price">${priceHTML(p)}</span></div></article>`}).join('')
 }
 function setFilter(f){
  filter=f;
@@ -369,7 +389,7 @@ function detail(id){
  ).join('')}</div>`:''}
  <button id="cutOpen" class="text-link" aria-haspopup="dialog">${t('Ürün detayını incele','View garment detail')} ↗</button></div>
  <div class="detail-content"><div class="byline"><p class="eyebrow">THE CITY EDIT &nbsp; / &nbsp; ${id}</p>${like(p)}</div>
- <h1 id="productTitle">${p.name}</h1><div class="price">${money(p.price)}</div>
+ <h1 id="productTitle">${p.name}</h1><div class="price">${priceHTML(p)}</div>
  <p>${t(p.description,note[0])}</p><p><strong>${t('Renk','Colour')}</strong> · ${t(p.color,texts[p.color])}</p>
  <div id="sizeLabel">${t('Beden seçin','Select size')}</div><div role="group" aria-labelledby="sizeLabel" class="sizes">${p.sizes.map(s=>`<button data-size="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
  <details id="guide"><summary>${t('Beden ve ölçü rehberi','Size and measurement guide')}</summary>
@@ -413,7 +433,7 @@ $('#bagClose').onclick=()=>$('#bagDialog').close();
 
 
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2300)}function saveBag(){try{localStorage.setItem('monderive-bag-v1',JSON.stringify(bag))}catch{toast(t('Sepet kaydedilemedi','Could not save bag'))}$('#bagCount').textContent=bag.reduce((a,x)=>a+x.qty,0);renderBag()}
-function renderBag(){if(!bag.length){$('#bagItems').innerHTML=t('<p>Sepetiniz henüz boş.</p>','<p>Your bag is empty.</p>');$('#bagBottom').innerHTML=`<button class="button dark" id="continueBtn">${t("Kapat","Close")}</button>`;return}$('#bagItems').innerHTML=bag.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="bag-row"><img src="${photos(p)[0].src}" alt="${p.name}"><div><h3>${p.name}</h3><p>${t(p.color,texts[p.color])} · ${t('Beden','Size')} ${x.size}</p><p>${money(p.price==null?null:p.price*x.qty)}</p><div class="qty"><button data-dec="${i}" aria-label="${t('Adedi azalt','Decrease quantity')}">−</button><b>${x.qty}</b><button data-inc="${i}" aria-label="${t('Adedi artır','Increase quantity')}">+</button></div><button class="remove" data-remove="${i}">${t('Kaldır','Remove')}</button></div></div>`}).join('');$('#bagBottom').innerHTML=`<div class="bag-total"><span>${t('Toplam','Total')}</span><span>${money(bag.some(x=>byId(x.id).price==null)?null:bag.reduce((a,x)=>a+x.qty*products.find(p=>p.id===x.id).price,0))}</span></div><p class="bag-note">${t('Listeyi kopyalayıp @monderive.co hesabına mesaj olarak gönder. Beden ve stok bilgilerini birlikte teyit edelim.','Copy the list and message @monderive.co to confirm size and availability.')}</p>
+function renderBag(){if(!bag.length){$('#bagItems').innerHTML=t('<p>Sepetiniz henüz boş.</p>','<p>Your bag is empty.</p>');$('#bagBottom').innerHTML=`<button class="button dark" id="continueBtn">${t("Kapat","Close")}</button>`;return}$('#bagItems').innerHTML=bag.map((x,i)=>{let p=products.find(p=>p.id===x.id);return `<div class="bag-row"><img src="${photos(p)[0].src}" alt="${p.name}"><div><h3>${p.name}</h3><p>${t(p.color,texts[p.color])} · ${t('Beden','Size')} ${x.size}</p><p>${priceHTML(p,x.qty)}</p><div class="qty"><button data-dec="${i}" aria-label="${t('Adedi azalt','Decrease quantity')}">−</button><b>${x.qty}</b><button data-inc="${i}" aria-label="${t('Adedi artır','Increase quantity')}">+</button></div><button class="remove" data-remove="${i}">${t('Kaldır','Remove')}</button></div></div>`}).join('');$('#bagBottom').innerHTML=`<div class="bag-total"><span>${t('Toplam','Total')}</span><span>${money(bag.some(x=>byId(x.id).price==null)?null:bag.reduce((a,x)=>a+x.qty*products.find(p=>p.id===x.id).price,0))}</span></div><p class="bag-note">${t('Listeyi kopyalayıp @monderive.co hesabına mesaj olarak gönder. Beden ve stok bilgilerini birlikte teyit edelim.','Copy the list and message @monderive.co to confirm size and availability.')}</p>
  <button class="button dark" id="copyBag">${t('Listeyi kopyala','Copy list')}</button>
  <textarea id="orderList" readonly hidden aria-label="${t('Sipariş listesi','Order list')}"></textarea>
  <a class="order-link" target="_blank" rel="noopener" href="https://ig.me/m/monderive.co">${t('Instagram’dan sipariş','Order via Instagram')} ↗</a>
@@ -421,7 +441,7 @@ function renderBag(){if(!bag.length){$('#bagItems').innerHTML=t('<p>Sepetiniz he
  <button id="continueBtn" class="order-link">${t('Alışverişe devam et','Continue browsing')}</button>`;
  $('#copyBag').onclick=async e=>{
   const field=$('#orderList'),button=e.currentTarget;
-  field.value=[t('Merhaba, şu ürünlerin stok durumunu öğrenebilir miyim?','Hello, are these pieces available?'),...bag.map(x=>byId(x.id).name+' · '+x.id+' · '+t('Beden ','Size ')+x.size+' × '+x.qty)].join('\n');
+  field.value=[t('Merhaba, şu ürünlerin stok durumunu öğrenebilir miyim?','Hello, are these pieces available?'),...bag.map(x=>byId(x.id).name+' · '+x.id+' · '+t('Beden ','Size ')+x.size+' × '+x.qty),...(sale?[offer+' · '+$('.bag-total').lastElementChild.textContent]:[])].join('\n');
   try{await navigator.clipboard.writeText(field.value);button.textContent=t('Liste kopyalandı ✓','List copied ✓')}
   catch{field.hidden=false;field.select();button.textContent=t('Seçili metni kopyala','Copy selected text')}
  };
