@@ -248,11 +248,7 @@ $('#clearSearch').onclick=()=>choose('');
 $('#tailorBtn').onclick=()=>choose('','tailoring');
 $('#menuBtn').onclick=()=>$('#menuBtn').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')};
-function fadePhoto(image){
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  image.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
- }
-}
+function fadePhoto(image){window.MonderiveMotion?.reveal(image)}
 function swipe(element,move){
  let start;
  element.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
